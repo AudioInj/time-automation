@@ -3,7 +3,7 @@ WORKDIR /app
 COPY . .
 RUN go build -o time-automation .
 
-FROM alpine:3.24
+FROM alpine:3.25
 WORKDIR /app
 COPY --from=builder /app/time-automation .
 COPY browser/ ./browser/
