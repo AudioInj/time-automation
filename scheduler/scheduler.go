@@ -512,4 +512,3 @@ func isWorkDay(workDays string, now time.Time) bool {
 	}
 	return false
 }
-

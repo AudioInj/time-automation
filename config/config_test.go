@@ -206,4 +206,3 @@ func TestLoadConstraintWorkDurationViolation(t *testing.T) {
 		t.Errorf("error should mention MAX_WORK_DURATION, got: %v", err)
 	}
 }
-

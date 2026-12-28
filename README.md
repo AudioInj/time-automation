@@ -252,4 +252,3 @@ Run from the repository root, or set `BROWSER_HELPER` to the absolute `client.mj
 `BROWSER_SESSION_FILE` overrides the session location; `CHROMIUM_PATH` selects an
 installed Chromium (used by Docker). Browser tests use a disposable local HTTPS
 fixture with synthetic credentials, not the production identity provider.
-

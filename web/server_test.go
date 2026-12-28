@@ -243,4 +243,3 @@ func TestFailedManualBookingDoesNotAdvanceState(t *testing.T) {
 		t.Fatal("failed booking recorded")
 	}
 }
-
