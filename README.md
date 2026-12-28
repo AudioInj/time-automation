@@ -89,12 +89,45 @@ Constraint: `MAX >= MIN` for all paired values — the service exits with an err
 | `WEBHOOK_URL` | — | Discord webhook URL for notifications |
 | `HOLIDAY_ADDRESS` | — | Public ICS URL for public holidays |
 | `VACATION_ADDRESS` | — | ICS URL for vacation calendar (fetched with HTTP Basic Auth) |
+| `VACATION_USERNAME` | — | Separate calendar Basic Auth username, used exactly as configured (full mailbox address for mailcow); set together with `VACATION_PASSWORD` |
+| `VACATION_PASSWORD` | — | Separate calendar password (mailcow DAV app password); set together with `VACATION_USERNAME` |
 | `VACATION_KEYWORD` | — | Filter vacation events by keyword (case-insensitive) |
 | `STATE_FILE` | `/app/state.json` | Path to the JSON state file |
 | `ICS_CACHE_DIR` | directory of `STATE_FILE` | Directory where ICS files are cached |
 | `WEB_PORT` | `8077` | Port for the status web UI |
 | `VERBOSE` | `false` | Enable verbose logging |
 | `DRY_RUN` | `false` | Skip actual API calls (safe for testing) |
+
+### mailcow vacation calendar with Authentik
+
+The calendar uses HTTP Basic Auth independently of the time service's Authentik
+browser session. For an OIDC mailbox, create a mailcow app password:
+
+1. Open your mailcow UI (for example `https://mail.example.com/`) and sign in as
+   the mailbox user through Authentik.
+2. Open **Mailbox Settings → App passwords → Create app password**. Name it
+   `time-automation` and enable **DAV** access. Other protocols are not needed.
+   If the tab is missing, a mailcow administrator must enable the mailbox's
+   **Manage app passwords** permission; DAV must also be allowed for the mailbox.
+3. In Portainer, open **Stacks → your time-automation stack → Environment
+   variables** and set `VACATION_USERNAME` to the full mailbox address and
+   `VACATION_PASSWORD` to the new app password. Keep the existing
+   `VACATION_ADDRESS` ICS URL. With Docker Compose, put the same values in the
+   deployment's private `.env` file. Do not commit the password.
+4. Ensure the stack's `environment` section includes the two variables (see the
+   included `docker-compose.yml`). After merging this change and waiting for the
+   image build, update/redeploy the stack with a fresh pull of `:latest`.
+   Recreating the container also triggers a new calendar fetch on its first
+   workday check. Look for `[CALENDAR] Fetched and cached:` for the vacation URL;
+   `Using cached` alone does not confirm the new credentials work.
+
+Both variables must be set together. If both are empty, the legacy fallback uses
+`USERNAME` (adding `@DOMAIN` only if it has no `@`) and `PASSWORD`. Explicit
+`VACATION_USERNAME` values are never modified. The time service's `USERNAME` and
+`PASSWORD` remain its Authentik credentials. Public holiday requests do not receive
+either set of credentials, and the calendar password is not exposed by the status UI.
+
+See the [mailcow OIDC client authentication documentation](https://docs.mailcow.email/manual-guides/mailcow-UI/u_e-mailcow_ui-generic-oidc/#authentication-for-external-mail-clients-imap-sieve-pop3-smtp).
 
 ## Status UI
 

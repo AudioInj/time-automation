@@ -177,7 +177,15 @@ func (s *Scheduler) fetchCalendarRemote(ctx context.Context, url, cachePath stri
 		return nil, err
 	}
 	if useAuth {
-		req.SetBasicAuth(s.cfg.Username+"@"+s.cfg.Domain, s.cfg.Password)
+		username, password := s.cfg.VacationUsername, s.cfg.VacationPassword
+		if username == "" && password == "" {
+			// Preserve legacy deployments; Authentik usernames may already be email addresses.
+			username, password = s.cfg.Username, s.cfg.Password
+			if !strings.Contains(username, "@") {
+				username += "@" + s.cfg.Domain
+			}
+		}
+		req.SetBasicAuth(username, password)
 	}
 	resp, err := s.httpClient.Do(req)
 	if err != nil {

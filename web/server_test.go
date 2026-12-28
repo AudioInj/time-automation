@@ -88,8 +88,9 @@ func TestAPIStatusNoPasswordInResponse(t *testing.T) {
 	dir := t.TempDir()
 	state := tracker.New(dir + "/state.json")
 	s := New(config.Config{
-		Password:   "supersecret",
-		WebhookURL: "https://discord.com/api/webhooks/secret",
+		Password:         "supersecret",
+		VacationPassword: "dav-supersecret",
+		WebhookURL:       "https://discord.com/api/webhooks/secret",
 	}, state, nil, nil, ":0")
 
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/status", nil)

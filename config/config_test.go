@@ -11,6 +11,8 @@ func validEnv(t *testing.T) {
 	t.Setenv("SUBDOMAIN", "time")
 	t.Setenv("USERNAME", "user")
 	t.Setenv("PASSWORD", "pass")
+	t.Setenv("VACATION_USERNAME", "")
+	t.Setenv("VACATION_PASSWORD", "")
 	t.Setenv("START_WORK_MIN", "08:00")
 	t.Setenv("START_WORK_MAX", "09:00")
 	t.Setenv("START_BREAK_MIN", "12:00")
