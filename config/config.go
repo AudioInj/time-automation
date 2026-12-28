@@ -40,9 +40,11 @@ type Config struct {
 	DryRun  bool
 	WebPort string // HTTP port for the status UI, e.g. ":8077"
 
-	HolidayAddress  string
-	VacationAddress string
-	VacationKeyword string
+	HolidayAddress   string
+	VacationAddress  string
+	VacationKeyword  string
+	VacationUsername string
+	VacationPassword string
 }
 
 // validateWorkDays checks that the WORK_DAYS value is a comma-separated list
@@ -144,9 +146,15 @@ func Load() (*Config, error) {
 		DryRun:  os.Getenv("DRY_RUN") == "true",
 		WebPort: webPort,
 
-		HolidayAddress:  os.Getenv("HOLIDAY_ADDRESS"),
-		VacationAddress: os.Getenv("VACATION_ADDRESS"),
-		VacationKeyword: os.Getenv("VACATION_KEYWORD"),
+		HolidayAddress:   os.Getenv("HOLIDAY_ADDRESS"),
+		VacationAddress:  os.Getenv("VACATION_ADDRESS"),
+		VacationKeyword:  os.Getenv("VACATION_KEYWORD"),
+		VacationUsername: os.Getenv("VACATION_USERNAME"),
+		VacationPassword: os.Getenv("VACATION_PASSWORD"),
+	}
+
+	if (cfg.VacationUsername == "") != (cfg.VacationPassword == "") {
+		errs = append(errs, "  VACATION_USERNAME and VACATION_PASSWORD: must be set together")
 	}
 
 	if cfg.AuthOrigin != "" {
@@ -196,3 +204,4 @@ func Load() (*Config, error) {
 	}
 	return cfg, nil
 }
+
